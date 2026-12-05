@@ -116,6 +116,14 @@ header p{margin:0;color:var(--mute)}
 .box{padding:16px}
 .lbl{font-size:13px;color:var(--mute);font-weight:700;margin:0 0 6px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#modes{grid-template-columns:repeat(4,1fr)}@media(max-width:600px){#modes{grid-template-columns:1fr 1fr}}#modes button{font-size:15px;padding:6px 2px}
+#gamebox .row{margin-top:8px}#gamebox select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px}
+.clk{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:700;margin-top:8px}
+.clk span:last-child{font:700 22px/1 ui-monospace,Menlo,monospace}.clk.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}.clk.low span:last-child{color:var(--bad)}
+#gOpen{margin-top:10px;font-size:15px;color:var(--acc);font-weight:700}
+#gAna{margin-top:10px;font-size:15px}#gAna button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 4px;min-height:40px}
+#gAna .bl{color:var(--bad);font-weight:700}#gAna .mi{color:#c2410c;font-weight:700}#gAna .in{color:#a16207;font-weight:700}
+#moves button.cut{opacity:.45}
 .seg.two{grid-template-columns:1fr 1fr}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 #opname{font-size:clamp(22px,2.2vw,28px)}
@@ -132,7 +140,7 @@ header p{margin:0;color:var(--mute)}
 .op.var::before{content:'↳';margin-left:-16px;color:var(--acc)}
 #fb{margin-top:10px;font-weight:700;min-height:1.4em}
 #fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
-#moves{display:flex;flex-wrap:wrap;gap:2px 4px;font-size:15px;max-height:180px;overflow:auto}
+#moves{position:relative;display:flex;flex-wrap:wrap;gap:2px 4px;font-size:15px;max-height:180px;overflow:auto}
 #moves span.n{color:var(--mute);padding:4px 0 4px 6px}
 #moves button{border:0;background:transparent;border-radius:6px;padding:4px 6px;min-height:32px}
 #moves button.cur{background:var(--acc);color:#fff}
@@ -151,8 +159,18 @@ header p{margin:0;color:var(--mute)}
     <h2 id="opname"></h2>
     <div id="opmeta"></div>
     <div class="row" style="margin-top:14px">
-      <div style="flex:1 1 220px"><p class="lbl">Mod</p><div class="seg" id="modes"><button data-m="lesson" aria-pressed="true">Lecție</button><button data-m="train" aria-pressed="false">Antrenament</button><button data-m="free" aria-pressed="false">Joc liber</button></div></div>
-      <div style="flex:1 1 150px"><p class="lbl">Joci cu</p><div class="seg two" id="sides"><button data-s="w" aria-pressed="true">Albul</button><button data-s="b" aria-pressed="false">Negrul</button></div></div>
+      <div style="flex:1 1 220px"><p class="lbl">Mod</p><div class="seg" id="modes"><button data-m="lesson" aria-pressed="true">Lecție</button><button data-m="train" aria-pressed="false">Antrenament</button><button data-m="free" aria-pressed="false">Joc liber</button><button data-m="game" aria-pressed="false">Partidă</button></div></div>
+      <div style="flex:1 1 150px" id="sidesWrap"><p class="lbl">Joci cu</p><div class="seg two" id="sides"><button data-s="w" aria-pressed="true">Albul</button><button data-s="b" aria-pressed="false">Negrul</button></div></div>
+    </div>
+    <div id="gamebox" hidden>
+      <p class="lbl" style="margin-top:12px">Partidă nouă contra Stockfish (nivelul se alege în panoul „Calculatorul”)</p>
+      <div class="row"><button class="btn" id="gNewW">Joc cu albul</button><button class="btn" id="gNewB">Joc cu negrul</button><button class="btn" id="gNewR">La întâmplare</button></div>
+      <div class="row"><label>Ceas <select id="gClock" aria-label="Ceasul de joc"><option value="0">Fără ceas</option><option value="180+2">3 min + 2 s</option><option value="300+3">5 min + 3 s</option><option value="600+5">10 min + 5 s</option><option value="900+10">15 min + 10 s</option><option value="1800+0">30 min</option></select></label></div>
+      <div id="clocks" hidden><div class="clk" id="ckOpp"><span>Calculatorul</span><span>0:00</span></div><div class="clk" id="ckMe"><span>Tu</span><span>0:00</span></div></div>
+      <div class="row"><button class="btn" id="gUndo">↶ Retrage mutarea</button><button class="btn" id="gDraw">Propun remiză</button><button class="btn" id="gResign">Abandonez</button></div>
+      <div class="row"><button class="btn" id="gAnalyze">Analizează partida</button><button class="btn" id="gPgn">Copiază PGN</button></div>
+      <div id="gOpen"></div>
+      <div id="gAna"></div>
     </div>
     <div id="mvh"><span id="mvt">Introducere</span><span class="tag" id="mvtag" hidden></span><span class="tag sf" id="srctag" hidden></span></div>
     <div id="expl"></div>
@@ -167,7 +185,7 @@ header p{margin:0;color:var(--mute)}
       <button class="btn" id="bCont" hidden>Continuă contra calculatorului</button>
     </div>
   </div>
-  <div class="card box"><p class="lbl">Mutările liniei</p><div id="moves"></div></div>
+  <div class="card box"><p class="lbl" id="movesLbl">Mutările liniei</p><div id="moves"></div></div>
   <div class="card box vs">
     <p class="lbl">Aspectul tablei</p>
     <label style="display:block">Tabla<select id="thm" aria-label="Culorile tablei" style="margin-top:4px"></select></label>
@@ -289,9 +307,10 @@ function drawBoardImg(pos,o){const th=THEMES[LOOK.t],set=PIECES[LOOK.p].p,k=LOOK
   s+='</svg>';const u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));grid.style.backgroundImage=`url("${u}")`;if(imgUrl)setTimeout((x=>()=>URL.revokeObjectURL(x))(imgUrl),1500);imgUrl=u}
 /* input: click sau tragere */
 let down=null;
+board.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 board.addEventListener('pointerdown',e=>{const el=e.target.closest('.sq');if(!el)return;down=el.dataset.sq;onSquare(down,true)});
 board.addEventListener('pointerup',e=>{const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.sq');if(el&&down&&el.dataset.sq!==down&&S.sel)onSquare(el.dataset.sq,false);down=null});
-function canInput(){if(S.mode==='train')return S.wait;if(S.mode==='free')return S.g.turn()===S.side&&!S.thinking&&!S.g.game_over();return true}
+function canInput(){if(S.mode==='game')return GM.view==null&&!GM.over&&!S.thinking&&S.g.turn()===GM.side;if(S.mode==='train')return S.wait;if(S.mode==='free')return S.g.turn()===S.side&&!S.thinking&&!S.g.game_over();return true}
 function onSquare(sq,isDown){if(!canInput())return;const p=S.g.get(sq);
   if(S.sel&&S.sel!==sq){const mv=S.g.moves({square:S.sel,verbose:true}).find(x=>x.to===sq);if(mv){const from=S.sel;S.sel=null;userMove(from,sq);return}}
   if(p&&p.color===S.g.turn()){S.sel=S.sel===sq?null:sq;render();return}
@@ -306,8 +325,8 @@ function moveLabel(i){const n=Math.floor(i/2)+1;return i%2===0?`${n}. ${fig(OP()
 function renderMoves(){const o=OP();let h='';o.moves.forEach((m,i)=>{if(i%2===0)h+=`<span class="n">${i/2+1}.</span>`;
   if(o.deep&&i===o.book)h+=`<span class="sep">De aici: continuare verificată cu Stockfish</span>`+(i%2?`<span class="n">${Math.floor(i/2)+1}…</span>`:'');
   const hide=S.mode==='train'&&i>=S.ply;h+=`<button data-i="${i}" class="${i===S.ply-1?'cur':''}${i>=S.ply?' fut':''}${o.deep&&i>=o.book?' eng':''}">${hide?'···':fig(m[0])}</button>`});
-  $('moves').innerHTML=h;const c=$('moves').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}
-$('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.mode!=='lesson')return;stopAuto();goto(+b.dataset.i+1,true)});
+  $('moves').innerHTML=h;const c=$('moves').querySelector('.cur');if(c){const M=$('moves');M.scrollTop=c.offsetTop-M.clientHeight/2}}
+$('moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S.mode==='game')return gameView(+b.dataset.i+1);if(!b||S.mode!=='lesson')return;stopAuto();goto(+b.dataset.i+1,true)});
 function rebuild(n){S.g=new Chess();S.last=null;for(let i=0;i<n;i++)S.last=S.g.move(OP().moves[i][0]);S.ply=n}
 function explainText(i,withCons){const o=OP();const m=S.last;const cons=consequences(S.g,m);
   setText(moveLabel(i),m.color==='w'?'Albul':'Negrul',o.moves[i][1],$('cOn').checked?cons:null);if(o.deep){$('srctag').hidden=false;$('srctag').textContent=i<o.book?'Teorie de carte':'Verificat cu Stockfish'}
@@ -320,7 +339,7 @@ function goto(n,speak){S.sel=null;S.hintSq=null;rebuild(n);S.arrows=S.last?[{fro
   if(speak)say(txt,S.auto?()=>autoStep():null);$('status').textContent=`Semimutarea ${n} din ${OP().moves.length}`}
 function autoStep(){if(!S.auto)return;if(S.ply>=OP().moves.length)return showEnd(true);goto(S.ply+1,true)}
 function stopAuto(){S.auto=false;stopVoice();playBtn()}
-function playBtn(){$('bPlay').textContent=S.mode==='lesson'?(S.auto?'⏸ Pauză':'▶ Ascultă lecția'):S.mode==='train'?'▶ Pornește antrenamentul':'Mută calculatorul'}
+function playBtn(){if(S.mode==='game'){$('bPlay').textContent='↺ Joc nou';return}$('bPlay').textContent=S.mode==='lesson'?(S.auto?'⏸ Pauză':'▶ Ascultă lecția'):S.mode==='train'?'▶ Pornește antrenamentul':'Mută calculatorul'}
 
 /* ---------- antrenament ---------- */
 function trainStart(){stopVoice();S.annV=null;if($('vRand').checked&&S.side===OP().side){const fam=famOf(OP());const root=OPS.find(x=>x.id===rootOf(OP()));const pick=Math.random()<.4?root:fam[Math.floor(Math.random()*fam.length)];if(pick.id!==S.op.id){S.op=pick;S.annV=pick.parent?pick:null}else S.annV=pick.parent?pick:null;S.shown=root;header2(root)}else S.shown=null;S.flip=S.side==='b';S.err=0;S.tries=0;S.wait=false;S.done=false;rebuild(0);S.arrows=[];S.hintSq=null;render();renderMoves();$('fb').textContent='';$('fb').className='';
@@ -335,7 +354,7 @@ function trainStep(){const o=OP();if(S.ply>=o.moves.length)return trainEnd();
 function trainEnd(){S.wait=false;S.done=true;$('bHint').hidden=true;const k=OP().id+':'+S.side;const prev=store[k];if(!prev||S.err<prev.best)store[k]={best:S.err};save();renderList();
   const msg=S.err===0?'Excelent! Ai jucat toată linia fără nicio greșeală.':`Ai terminat linia cu ${S.err===1?'o greșeală':S.err+' greșeli'}. Reia antrenamentul până o joci perfect.`;
   $('fb').textContent=msg;$('fb').className=S.err?'bad':'ok';$('bRestart').hidden=false;$('bCont').hidden=false;setText('Planuri pentru mijlocul jocului',null,OP().plans,null);say(msg+' '+OP().plans)}
-function hint(){if(S.mode==='free'){if(!SF.ok){say('Motorul de analiză nu este disponibil.');return}$('fb').className='';$('fb').textContent='Stockfish analizează…';const fen=S.g.fen();if(anJob)anJob.stop();
+function hint(){if(S.mode==='free'||S.mode==='game'){if(S.mode==='game'&&(GM.view!=null||GM.over))return;if(!SF.ok){say('Motorul de analiză nu este disponibil.');return}$('fb').className='';$('fb').textContent='Stockfish analizează…';const fen=S.g.fen();if(anJob)anJob.stop();
     analyze(fen,2000).p.then(r=>{if(!r||S.g.fen()!==fen||!r.best||r.best==='(none)')return;const san=uciSan(fen,r.best);S.arrows=[{from:r.best.slice(0,2),to:r.best.slice(2,4),c:'#18794e'}];drawArrows();setBar(r);
       const t=`Stockfish recomandă ${fig(san)}. Evaluare: ${fmtEv(r)}, ${evWords(r)}. Varianta principală: ${pvSan(fen,r.pv,6)}.`;$('fb').textContent=t;const h=new Chess(fen);say(speakMove(h.move(san))+' Evaluarea: '+evWords(r)+'.')});return}
   if(S.mode!=='train'||!S.wait)return;const h=new Chess(S.g.fen());const m=h.move(OP().moves[S.ply][0]);S.tries++;
@@ -343,7 +362,7 @@ function hint(){if(S.mode==='free'){if(!SF.ok){say('Motorul de analiză nu este 
   else{S.hintSq=m.from;S.arrows=[{from:m.from,to:m.to,c:'#1f4fa3'}];render();$('fb').textContent='Săgeata arată mutarea teoretică.';say(`Mutarea teoretică este ${NAME[m.piece]} în ${sqName(m.to)}.`)}}
 
 /* ---------- mutările jucătorului ---------- */
-function userMove(from,to){const o=OP();
+function userMove(from,to){if(S.mode==='game')return gameUserMove(from,to);const o=OP();
   if(S.mode==='free'){const m=S.g.move({from,to,promotion:'q'});if(!m)return;S.last=m;S.arrows=[];render(m.to);setText(moveLabelFree(m),'Tu',speakMove(m),$('cOn').checked?consequences(S.g,m):null);freeAfter();return}
   const h=new Chess(S.g.fen());const m=h.move({from,to,promotion:'q'});if(!m)return;
   if(S.mode==='lesson'){if(S.ply<o.moves.length&&m.san===o.moves[S.ply][0]){stopAuto();goto(S.ply+1,true)}else{render();$('status').textContent=S.ply<o.moves.length?'În modul Lecție poți juca doar mutarea următoare din linie. Pentru variante proprii, alege Joc liber.':'Linia s-a încheiat. Alege Joc liber ca să continui.'}return}
@@ -408,7 +427,7 @@ function analyze(fen,ms){return sfJob(fen,FULL,'go movetime '+(ms||900))}
 function analyzeNow(){if(!SF.ok||!$('eOn').checked)return;if(anJob)anJob.stop();const fen=S.g.fen(),key=fen;if(S.g.game_over()){$('evt').textContent=S.g.in_checkmate()?'Mat':'½–½';return}
   anJob=analyze(fen,900);const j=anJob;j.p.then(r=>{if(!r||S.g.fen()!==key)return;setBar(r);
     const el=$('evline');const best=r.best&&r.best!=='(none)'?uciSan(fen,r.best):null;
-    const txt=`Stockfish: ${fmtEv(r)}, ${evWords(r)}.`+(best&&S.mode!=='train'?` Continuarea preferată a motorului: ${fig(best)} (${pvSan(fen,r.pv,4)}).`:'');
+    const txt=`Stockfish: ${fmtEv(r)}, ${evWords(r)}.`+(best&&S.mode!=='train'&&!(S.mode==='game'&&!GM.over&&GM.view==null)?` Continuarea preferată a motorului: ${fig(best)} (${pvSan(fen,r.pv,4)}).`:'');
     if(el)el.textContent=txt;else if($('cons').style.display==='block'){const sp=document.createElement('div');sp.id='evline';sp.style.marginTop='6px';sp.textContent=txt;$('cons').appendChild(sp)}})}
 function sfPlay(fen){const L=LV[+$('lvl').value];let o,go;
   if(L.max){o=FULL;go='go movetime 2000'}else if(L.elo){o=['setoption name Skill Level value 20','setoption name UCI_LimitStrength value true','setoption name UCI_Elo value '+L.elo];go='go movetime 1000'}
@@ -426,25 +445,99 @@ function freeStart(fromHere){stopVoice();S.mode='free';modeUI();if(!fromHere){re
   setText('Joc liber',null,`Continui partida din poziția de la finalul liniei, cu ${S.side==='w'?'albul':'negrul'}. Calculatorul este Stockfish 18, la nivelul ales în panoul „Calculatorul”. Butonul „Sugestie Stockfish” îți arată cea mai bună mutare, cu evaluare și varianta principală.`,null);
   say(`Joc liber. ${OP().plans}`);freeAfter()}
 
+
+/* ---------- Partidă completă contra Stockfish ---------- */
+const GM={side:'w',live:new Chess(),hist:[],view:null,over:false,result:'',ck:null,tick:null,ana:null,outBook:false};
+const fmtT=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function gameSave(){try{localStorage.setItem('sah-partida',JSON.stringify({side:GM.side,sans:GM.hist.map(m=>m.san),over:GM.over,result:GM.result,ck:GM.ck,ana:GM.ana}))}catch(e){}}
+function openingOf(sans){if(!sans.length)return null;const c=OPS.filter(o=>o.moves.length>=sans.length&&sans.every((s,i)=>o.moves[i][0]===s));
+  if(!c.length)return null;const roots=[...new Set(c.map(o=>OPS.find(x=>x.id===(o.parent||o.id)).name.replace(/ \(până la.*\)$/,'')))];
+  return {line:c[0],names:roots.length<=2?roots.join(' sau '):c[0].fam+' ('+roots.length+' linii posibile)'}}
+function gameHeader(){$('opname').textContent='Partidă contra Stockfish';const L=LV[+$('lvl').value];$('opmeta').textContent=`Joci cu ${GM.side==='w'?'albul':'negrul'} · nivel: ${L.n}`+(GM.ck?` · ceas ${GM.ck.label}`:'')}
+function clockUI(){if(!GM.ck){$('clocks').hidden=true;return}$('clocks').hidden=false;const me=GM.side,op=me==='w'?'b':'w',t=GM.live.turn();
+  for(const [id,c] of [['ckMe',me],['ckOpp',op]]){const el=$(id);el.lastElementChild.textContent=fmtT(GM.ck[c]);el.classList.toggle('on',!GM.over&&t===c&&GM.hist.length>0);el.classList.toggle('low',GM.ck[c]<30)}}
+function clockStart(){clearInterval(GM.tick);if(!GM.ck)return;GM.ck.at=performance.now();GM.tick=setInterval(()=>{if(GM.over||!GM.hist.length)return;const now=performance.now(),t=GM.live.turn();GM.ck[t]-=(now-GM.ck.at)/1000;GM.ck.at=now;
+  if(GM.ck[t]<=0){GM.ck[t]=0;gameEnd(t===GM.side?'Ai pierdut la timp.':'Calculatorul a pierdut la timp. Ai câștigat!',t==='w'?'0-1':'1-0')}clockUI()},200)}
+function gameEnter(){S.flip=GM.side==='b';let saved=null;try{saved=JSON.parse(localStorage.getItem('sah-partida')||'null')}catch(e){}
+  if(!GM.hist.length&&saved&&saved.sans&&saved.sans.length){GM.side=saved.side;GM.live=new Chess();GM.hist=saved.sans.map(x=>GM.live.move(x));GM.over=saved.over;GM.result=saved.result||'';GM.ck=saved.ck;GM.ana=saved.ana||null;S.flip=GM.side==='b'}
+  if(!GM.hist.length&&!saved)return gameNew('w');gameShow();
+  if(GM.hist.length&&!GM.over){setText('Partida salvată',null,'Am redeschis partida de unde ai lăsat-o. Poți continua sau poți începe un joc nou.',null);clockStart();gameEngine()}
+  else if(!GM.hist.length)setText('Partidă nouă',null,GM.side==='w'?'Ai albul: fă prima mutare.':'Ai negrul: calculatorul mută primul.',null)}
+function gameNew(side){if(side==='r')side=Math.random()<.5?'w':'b';clearInterval(GM.tick);if(anJob)anJob.stop();stopVoice();
+  Object.assign(GM,{side,live:new Chess(),hist:[],view:null,over:false,result:'',ana:null,outBook:false});const v=$('gClock').value;
+  if(v!=='0'){const[b,i]=v.split('+').map(Number);GM.ck={w:b,b:b,inc:i,label:$('gClock').selectedOptions[0].text}}else GM.ck=null;
+  S.thinking=false;S.flip=side==='b';$('gAna').innerHTML='';gameSave();gameShow();
+  setText('Partidă nouă',null,(side==='w'?'Ai albul: fă prima mutare.':'Ai negrul: calculatorul mută primul.')+' Atinge piesa, apoi pătratul unde vrei s-o muți.',null);
+  say(side==='w'?'Partidă nouă. Joci cu albul. Fă prima mutare.':'Partidă nouă. Joci cu negrul. Calculatorul începe.');clockStart();gameEngine()}
+function gameShow(){S.g=GM.view==null?GM.live:(()=>{const h=new Chess();for(let i=0;i<GM.view;i++)h.move(GM.hist[i].san);return h})();
+  const n=GM.view==null?GM.hist.length:GM.view;S.last=n?GM.hist[n-1]:null;S.sel=null;S.hintSq=null;S.arrows=S.last?[{from:S.last.from,to:S.last.to,c:S.last.color===GM.side?'#18794e':'#8a5a2b'}]:[];
+  if(GM.showBest&&GM.view!=null){S.arrows.push(GM.showBest);GM.showBest=null}
+  render(S.last&&S.last.to);gameMoves();gameHeader();clockUI();modeUI2();
+  const op=openingOf(GM.hist.slice(0,n).map(m=>m.san));$('gOpen').textContent=op?'Deschiderea: '+op.names:(n&&GM.hist.length?'Ai ieșit din liniile teoretice ale aplicației.':'');
+  $('status').textContent=GM.over?`Partidă încheiată: ${GM.result}`:GM.view!=null?`Revezi poziția după semimutarea ${GM.view} din ${GM.hist.length}. Apasă ⏭ ca să revii la joc.`:(GM.live.turn()===GM.side?'Este rândul tău.':'Calculatorul se gândește…')}
+function modeUI2(){const live=GM.view==null;$('gUndo').disabled=!live||GM.over||GM.hist.length<1||S.thinking;$('gDraw').disabled=!live||GM.over||GM.hist.length<10;$('gResign').disabled=GM.over||!GM.hist.length;$('gAnalyze').disabled=GM.hist.length<4||!SF.ok;$('bHint').disabled=!live||GM.over}
+function gameMoves(){const cur=GM.view==null?GM.hist.length:GM.view;let h='';GM.hist.forEach((m,i)=>{if(i%2===0)h+=`<span class="n">${i/2+1}.</span>`;const a=GM.ana&&GM.ana.marks[i]||'';h+=`<button data-i="${i}" class="${i===cur-1?'cur':''}${i>=cur?' cut':''}">${fig(m.san)}${a}</button>`});
+  if(GM.over)h+=`<span class="n" style="font-weight:700;color:var(--ink)">${GM.result}</span>`;$('moves').innerHTML=h||'<span class="n">Nicio mutare încă.</span>';const c=$('moves').querySelector('.cur');if(c){const M=$('moves');M.scrollTop=c.offsetTop-M.clientHeight/2}}
+function gameView(n){if(n>=GM.hist.length&&!GM.over)GM.view=null;else GM.view=Math.max(0,Math.min(n,GM.hist.length));if(GM.view===GM.hist.length&&!GM.over)GM.view=null;gameShow();if(S.last)gameExplain(S.last,(GM.view==null?GM.hist.length:GM.view)-1,false)}
+function gameNav(d){const cur=GM.view==null?GM.hist.length:GM.view;let n=d==='start'?0:d==='end'?GM.hist.length:cur+d;GM.view=n>=GM.hist.length?(GM.over?GM.hist.length:null):Math.max(0,n);gameShow();if(S.last)gameExplain(S.last,(GM.view==null?GM.hist.length:GM.view)-1,false);else setText('Poziția inițială',null,'',null)}
+function gameExplain(m,i,speak){const sans=GM.hist.slice(0,i+1).map(x=>x.san);const op=openingOf(sans);const n=Math.floor(i/2)+1;const lab=(i%2?n+'… ':n+'. ')+fig(m.san);
+  const h=new Chess();for(let k=0;k<=i;k++)h.move(GM.hist[k].san);const cons=consequences(h,GM.hist[i]);let txt;
+  if(op){txt='Mutare din teorie. '+op.line.moves[i][1];$('srctag').hidden=true}else txt=speakMove(m);
+  setText(lab,m.color===GM.side?'Tu':'Calculatorul',txt,$('cOn').checked?cons:null);if(op){$('srctag').hidden=false;$('srctag').textContent='Teorie: '+op.names.split(' (')[0]}
+  if(speak)say(speakMove(m)+(op?'':'')+(GM.outBook===i?' Atenție: am ieșit din liniile teoretice ale aplicației.':''))}
+function gameAfterMove(m){GM.hist.push(m);if(GM.ck){GM.ck[m.color]+=GM.ck.inc;GM.ck.at=performance.now()}
+  const i=GM.hist.length-1;if(GM.outBook===false&&!openingOf(GM.hist.map(x=>x.san))&&openingOf(GM.hist.slice(0,-1).map(x=>x.san)))GM.outBook=i;gameSave();
+  if(GM.live.game_over()){const r=GM.live.in_checkmate()?(GM.live.turn()==='w'?'0-1':'1-0'):'½-½';
+    const t=GM.live.in_checkmate()?(GM.live.turn()===GM.side?'Șah mat. Calculatorul a câștigat.':'Șah mat! Ai câștigat!'):GM.live.in_stalemate()?'Pat: partida se încheie la egalitate.':GM.live.in_threefold_repetition()?'Remiză prin repetarea poziției.':GM.live.insufficient_material()?'Remiză: material insuficient pentru mat.':'Remiză (regula celor 50 de mutări).';
+    gameShow();gameExplain(m,i,false);return gameEnd(t,r)}
+  gameShow();gameExplain(m,i,m.color!==GM.side);gameEngine()}
+function gameEnd(text,res){GM.over=true;GM.result=res;clearInterval(GM.tick);S.thinking=false;gameSave();gameShow();$('fb').className='';$('fb').textContent=text+' Apasă „Analizează partida” ca să vezi unde s-a decis jocul.';say(text)}
+function gameUserMove(from,to){if(!canInput())return;const m=GM.live.move({from,to,promotion:'q'});if(!m)return;$('fb').textContent='';gameAfterMove(m)}
+function gameEngine(){if(GM.over||GM.view!=null||GM.live.turn()===GM.side)return;S.thinking=true;modeUI2();$('status').textContent='Calculatorul se gândește…';const fen=GM.live.fen(),n=GM.hist.length;if(anJob)anJob.stop();
+  const done=san=>{S.thinking=false;if(S.mode!=='game'||GM.over||GM.hist.length!==n||GM.live.fen()!==fen)return;const m=GM.live.move(san);if(m)gameAfterMove(m)};
+  if(SF.ok)sfPlay(fen).then(r=>{const san=r&&r.best&&r.best!=='(none)'?uciSan(fen,r.best):null;san?done(san):done(best(new Chess(fen)).san)});
+  else setTimeout(()=>done(best(new Chess(fen)).san),80)}
+$('gNewW').onclick=()=>gameNew('w');$('gNewB').onclick=()=>gameNew('b');$('gNewR').onclick=()=>gameNew('r');
+$('gUndo').onclick=()=>{if(GM.over||S.thinking||!GM.hist.length)return;GM.live.undo();GM.hist.pop();if(GM.hist.length&&GM.live.turn()!==GM.side){GM.live.undo();GM.hist.pop()}if(GM.outBook!==false&&GM.outBook>=GM.hist.length)GM.outBook=false;GM.ana=null;$('gAna').innerHTML='';gameSave();gameShow();setText('Mutare retrasă',null,'Am retras ultima ta mutare. Poți încerca altceva.',null);gameEngine()};
+$('gResign').onclick=()=>{if(!GM.over&&GM.hist.length)gameEnd('Ai abandonat partida.',GM.side==='w'?'0-1':'1-0')};
+$('gDraw').onclick=()=>{if(GM.over||S.thinking)return;if(!SF.ok){gameEnd('Calculatorul acceptă remiza.','½-½');return}$('fb').textContent='Calculatorul se gândește la propunere…';const fen=GM.live.fen();
+  analyze(fen,800).p.then(r=>{if(!r||GM.over)return;const sg=GM.side==='w'?-1:1;const forBot=sg*r.cp;if(forBot<=25)gameEnd('Calculatorul acceptă remiza.','½-½');else{$('fb').textContent='Calculatorul refuză remiza: consideră că stă mai bine.';say('Calculatorul refuză remiza.')}})};
+$('gPgn').onclick=()=>{const d=new Date();const tags=`[Event "Partidă de antrenament"]\n[Date "${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}"]\n[White "${GM.side==='w'?'Eu':'Stockfish'}"]\n[Black "${GM.side==='b'?'Eu':'Stockfish'}"]\n[Result "${GM.over?GM.result.replace('½-½','1/2-1/2'):'*'}"]\n\n`;
+  let t='';GM.hist.forEach((m,i)=>{t+=(i%2?'':(i/2+1)+'. ')+m.san+' '});t+=GM.over?GM.result.replace('½-½','1/2-1/2'):'*';
+  const txt=tags+t;try{navigator.clipboard.writeText(txt).then(()=>{$('fb').textContent='PGN copiat. Îl poți lipi pe Lichess (Analiză → Importă) sau în orice program de șah.'},()=>{$('gAna').innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';$('gAna').firstChild.textContent=txt})}catch(e){$('gAna').innerHTML='<pre style="white-space:pre-wrap;font-size:13px"></pre>';$('gAna').firstChild.textContent=txt}};
+$('gAnalyze').onclick=async()=>{if(!SF.ok||GM.hist.length<4||S.thinking)return;if(anJob)anJob.stop();const N=GM.hist.length;const h=new Chess();const fens=[h.fen()];GM.hist.forEach(m=>{h.move(m.san);fens.push(h.fen())});
+  const ev=[],bestM=[];$('gAnalyze').disabled=true;for(let i=0;i<=N;i++){$('gAna').textContent=`Stockfish analizează poziția ${i} din ${N}…`;const c=new Chess(fens[i]);
+    if(c.game_over()){ev.push(c.in_checkmate()?(c.turn()==='w'?-1000:1000):0);bestM.push(null);continue}const r=await analyze(fens[i],350).p;ev.push(r?Math.max(-1000,Math.min(1000,r.cp)):0);bestM.push(r&&r.best);if(S.mode!=='game')return}
+  const marks=[],rows=[];let cnt={bl:0,mi:0,in:0};
+  for(let i=0;i<N;i++){const m=GM.hist[i];const sg=m.color==='w'?1:-1;const loss=sg*(ev[i]-ev[i+1]);let k='',cls='';if(loss>=300){k='??';cls='bl'}else if(loss>=150){k='?';cls='mi'}else if(loss>=70){k='?!';cls='in'}marks[i]=k;
+    if(k&&m.color===GM.side){cnt[cls]++;const bs=bestM[i]&&uciSan(fens[i],bestM[i]);rows.push(`<button data-a="${i}"><span class="${cls}">${Math.floor(i/2)+1}${i%2?'…':'.'} ${fig(m.san)}${k}</span> – pierzi ${(loss/100).toFixed(1).replace('.',',')} pioni. Mai bine era ${bs?fig(bs):'altă mutare'}.</button>`)}}
+  GM.ana={marks,ev,best:bestM};gameSave();gameMoves();
+  const pl=(n,u,m)=>n===0?'nicio '+u:n===1?'o '+u:n+' '+m;const sum=`Analiza ta: ${pl(cnt.bl,'gafă','gafe')} (??), ${pl(cnt.mi,'greșeală','greșeli')} (?), ${pl(cnt.in,'imprecizie','imprecizii')} (?!).`;
+  $('gAna').innerHTML=`<p style="margin:0 0 6px;font-weight:700"></p>`+rows.join('');$('gAna').firstChild.textContent=sum+(rows.length?' Atinge o mutare ca să vezi poziția și mutarea mai bună (săgeata verde).':' Nicio greșeală importantă. Felicitări!');
+  $('gAnalyze').disabled=false;say(sum.replace(/\(\?\?\)|\(\?\)|\(\?!\)/g,''))};
+$('gAna').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!GM.ana)return;const i=+b.dataset.a;const bm=GM.ana.best[i];if(bm)GM.showBest={from:bm.slice(0,2),to:bm.slice(2,4),c:'#18794e'};GM.view=i;gameShow();
+  const m=GM.hist[i];const bs=bm&&uciSan(new Chess(S.g.fen()).fen(),bm);setText(`Poziția înainte de ${Math.floor(i/2)+1}${i%2?'…':'.'} ${fig(m.san)}`,null,`Aici ai jucat ${fig(m.san)}. Stockfish recomanda ${bs?fig(bs):'altă mutare'} (săgeata verde). Apasă ▶ ca să vezi ce s-a întâmplat în partidă.`,null)});
+$('lvl').addEventListener('change',()=>{if(S.mode==='game')gameHeader()});
 /* ---------- interfață ---------- */
-function modeUI(){$('br').style.display='none';document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
-  const L=S.mode==='lesson';['bStart','bPrev','bNext','bEnd'].forEach(id=>$(id).disabled=!L);$('bHint').hidden=!(S.mode==='free'||(S.mode==='train'&&S.wait));$('bHint').textContent=S.mode==='free'?'Sugestie Stockfish':'Indiciu';$('bRestart').hidden=!(S.mode==='train'&&S.done);$('bCont').hidden=!(S.mode==='lesson'||(S.mode==='train'&&S.done));$('fb').textContent='';playBtn()}
+function modeUI(){$('br').style.display='none';const G=S.mode==='game';$('gamebox').hidden=!G;$('sidesWrap').style.display=G?'none':'';$('movesLbl').textContent=G?'Mutările partidei (atinge o mutare ca s-o revezi)':'Mutările liniei';if(!G){$('clocks').hidden=true;clearInterval(GM.tick)}document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  const L=S.mode==='lesson'||G;['bStart','bPrev','bNext','bEnd'].forEach(id=>$(id).disabled=!L);$('bHint').hidden=!(S.mode==='free'||G||(S.mode==='train'&&S.wait));$('bHint').textContent=S.mode==='free'||G?'Sugestie Stockfish':'Indiciu';$('bRestart').hidden=!(S.mode==='train'&&S.done);$('bCont').hidden=!(S.mode==='lesson'||(S.mode==='train'&&S.done));$('fb').textContent='';playBtn()}
 function setMode(m){stopAuto();S.mode=m;S.wait=false;S.done=false;S.thinking=false;modeUI();
+  if(m==='game')return gameEnter();
   if(m==='lesson'){S.flip=S.side==='b';goto(0,false)}else if(m==='train'){S.flip=S.side==='b';rebuild(0);S.arrows=[];render();renderMoves();setText('Antrenament',null,'Apasă „Pornește antrenamentul”. Vei juca mutările părții tale, iar eu le voi juca pe ale adversarului și le voi explica pe toate.',null)}else freeStart(false)}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('sides').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.side=b.dataset.s;document.querySelectorAll('#sides button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.flip=S.side==='b';
   if(S.mode==='train'){setMode('train')}else if(S.mode==='free'){freeStart(true)}else render()});
-$('bPlay').onclick=()=>{if(S.mode==='lesson'){if(S.auto)return stopAuto();S.auto=true;playBtn();if(S.ply===0)showIntro(true);else if(S.ply>=OP().moves.length){goto(0,false);showIntro(true)}else autoStep()}
+$('bPlay').onclick=()=>{if(S.mode==='game')return gameNew(GM.side);if(S.mode==='lesson'){if(S.auto)return stopAuto();S.auto=true;playBtn();if(S.ply===0)showIntro(true);else if(S.ply>=OP().moves.length){goto(0,false);showIntro(true)}else autoStep()}
   else if(S.mode==='train')trainStart();else if(!S.thinking&&!S.g.game_over()){S.side=S.g.turn()==='w'?'b':'w';document.querySelectorAll('#sides button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===S.side));freeAfter()}};
-$('bNext').onclick=()=>{stopAuto();if(S.ply<OP().moves.length)goto(S.ply+1,true);else showEnd(true)};
-$('bPrev').onclick=()=>{stopAuto();if(S.ply>0)goto(S.ply-1,true)};
-$('bStart').onclick=()=>{stopAuto();goto(0,true)};
-$('bEnd').onclick=()=>{stopAuto();goto(OP().moves.length,false);showEnd(true)};
+$('bNext').onclick=()=>{if(S.mode==='game')return gameNav(1);stopAuto();if(S.ply<OP().moves.length)goto(S.ply+1,true);else showEnd(true)};
+$('bPrev').onclick=()=>{if(S.mode==='game')return gameNav(-1);stopAuto();if(S.ply>0)goto(S.ply-1,true)};
+$('bStart').onclick=()=>{if(S.mode==='game')return gameNav('start');stopAuto();goto(0,true)};
+$('bEnd').onclick=()=>{if(S.mode==='game')return gameNav('end');stopAuto();goto(OP().moves.length,false);showEnd(true)};
 $('bFlip').onclick=()=>{S.flip=!S.flip;render()};
 $('bSay').onclick=()=>{const t=$('mvt').textContent;let txt=$('expl').textContent;if(S.last&&!/Introducere|Planuri|Antrenament|Rândul/.test(t)&&S.mode!=='free')txt=speakMove(S.last)+' '+txt;if($('cons').style.display==='block')txt+=' '+$('cons').textContent.replace('Urmări:','');say(txt)};
 $('bStop').onclick=stopAuto;$('bHint').onclick=hint;$('bRestart').onclick=trainStart;$('bCont').onclick=()=>freeStart(true);
 $('rate').oninput=()=>$('rateV').textContent=(+$('rate').value).toFixed(2);
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||S.mode!=='lesson')return;if(e.key==='ArrowRight'){e.preventDefault();$('bNext').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('bPrev').click()}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||(S.mode!=='lesson'&&S.mode!=='game'))return;if(e.key==='ArrowRight'){e.preventDefault();$('bNext').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('bPrev').click()}});
 
 const rootOf=o=>o.parent||o.id;const famOf=o=>OPS.filter(x=>rootOf(x)===rootOf(o));
 function branches(){const box=$('br');const o=OP();if(S.mode!=='lesson'||!o.deep){box.style.display='none';return}const p=S.ply;
@@ -462,14 +555,14 @@ $('q').oninput=renderList;
 const setRep=r=>{S.rep=r;$('td').setAttribute('aria-pressed',r==='d');$('tw').setAttribute('aria-pressed',r==='w');$('tb').setAttribute('aria-pressed',r==='b');renderList()};
 $('td').onclick=()=>setRep('d');$('tw').onclick=()=>setRep('w');$('tb').onclick=()=>setRep('b');
 function select(id,speak){stopAuto();S.op=OPS.find(o=>o.id===id);S.side=S.op.side;document.querySelectorAll('#sides button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===S.side));
-  try{localStorage.setItem('sah-ultima2',id)}catch(e){}header();renderList();S.mode=S.mode==='free'?'lesson':S.mode;setMode(S.mode);if(speak&&S.mode==='lesson')say(S.op.name+'. '+S.op.intro)}
+  try{localStorage.setItem('sah-ultima2',id)}catch(e){}header();renderList();S.mode=S.mode==='free'||S.mode==='game'?'lesson':S.mode;setMode(S.mode);if(speak&&S.mode==='lesson')say(S.op.name+'. '+S.op.intro)}
 let start='najdorf';try{start=localStorage.getItem('sah-ultima2')||start}catch(e){}if(!OPS.some(o=>o.id===start))start='najdorf';
 setRep(OPS.find(o=>o.id===start).deep?'d':OPS.find(o=>o.id===start).side);select(start,false);
 $('status').textContent=`${OPS.length} linii · ${OPS.filter(o=>o.deep).length} aprofundate până la mutările 24–30`;
 }
 </script>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('deschideri-v3')).then(c=>c.match('stockfish-18-lite-single.wasm')).then(h=>{const e=document.getElementById('eng');if(h&&e){const d=document.createElement('div');d.style.cssText='margin-top:6px;color:var(--ok);font-weight:700';d.textContent='✓ Aplicația este salvată în telefon și funcționează și fără internet.';e.after(d)}}).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('deschideri-v4')).then(c=>c.match('stockfish-18-lite-single.wasm')).then(h=>{const e=document.getElementById('eng');if(h&&e){const d=document.createElement('div');d.style.cssText='margin-top:6px;color:var(--ok);font-weight:700';d.textContent='✓ Aplicația este salvată în telefon și funcționează și fără internet.';e.after(d)}}).catch(()=>{})}
 </script>
 </body>
 </html>
