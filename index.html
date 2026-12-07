@@ -152,7 +152,9 @@ header p{margin:0;color:var(--mute)}
 .vs select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);width:100%;font-size:16px}
 .vs input[type=range]{flex:1;accent-color:var(--acc)}
 .vs input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
-#vwarn{display:none;font-size:14px;color:var(--bad);margin-top:8px}
+#vwarn{display:none;font-size:14px;margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bad);line-height:1.5}
+#vbanner{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--bad);font-size:15px}
+#vbanner button{margin-top:6px}
 </style>
 <aside id="panel">
   <div class="card box">
@@ -172,6 +174,7 @@ header p{margin:0;color:var(--mute)}
       <div id="gOpen"></div>
       <div id="gAna"></div>
     </div>
+    <div id="vbanner" hidden>🔇 Vocea este oprită: telefonul nu are vocea română instalată. <button class="btn" id="vHow">Cum instalez vocea română</button></div>
     <div id="mvh"><span id="mvt">Introducere</span><span class="tag" id="mvtag" hidden></span><span class="tag sf" id="srctag" hidden></span></div>
     <div id="expl"></div>
     <div id="cons"></div>
@@ -206,7 +209,12 @@ header p{margin:0;color:var(--mute)}
     <label><input type="checkbox" id="cOn" checked> Citește și urmările mutării (analiză automată)</label>
     <label><input type="checkbox" id="oOn" checked> În antrenament, explică și mutările adversarului</label>
     <label><input type="checkbox" id="vRand" checked> În antrenament, adversarul alege la întâmplare și ramificațiile</label>
-    <div id="vwarn">Browserul nu are o voce românească instalată. Cea mai bună voce este în Microsoft Edge (Alina sau Emil, voci naturale). În Windows: Setări → Oră și limbă → Vorbire → adaugă limba română. Pe Android, Chrome are vocea Google română.</div>
+    <div id="vwarn"><b>Nu există o voce românească în acest dispozitiv.</b> Ca să nu auziți textul românesc citit cu o voce străină, aplicația nu vorbește până nu instalați vocea română. Explicațiile rămân afișate în text.
+      <br><br><b>Samsung (Galaxy):</b> Setări → Gestionare generală → Ieșire text-în-vorbire (sau Text în vorbire) → Motor preferat: alegeți <i>Serviciile Google pentru vorbire</i> (Speech Services by Google). Apoi atingeți rotița de lângă el → Instalați datele vocale → Română → descărcați. Dacă motorul Google lipsește, instalați „Speech Services by Google” din Magazin Play.
+      <br><b>Alte telefoane Android:</b> Setări → Sistem → Limbi și introducere → Ieșire text-în-vorbire → Motor: Google → Instalați datele vocale → Română.
+      <br><b>iPhone:</b> Setări → Accesibilitate → Conținut vorbit → Voci → Română → descărcați „Ioana”.
+      <br><b>Windows:</b> folosiți Microsoft Edge (vocile Alina sau Emil) sau Setări → Oră și limbă → Vorbire → adăugați limba română.
+      <br><br>După instalare, închideți complet browserul sau aplicația și deschideți-o din nou. Pe Android, folosiți Chrome; în Samsung Internet vocile pot lipsi.</div>
   </div>
 </aside>
 </main>
@@ -234,16 +242,17 @@ const fig=san=>san.replace(/^([KQRBN])/,(m,p)=>FIG[p]).replace(/=([QRBN])/,(m,p)
 
 /* ---------- voce ---------- */
 let voices=[],tok=0;
-function loadVoices(){voices=speechSynthesis.getVoices();const ro=voices.filter(v=>/^ro/i.test(v.lang));const list=ro.length?ro:voices;
+let hasRo=false;function loadVoices(){voices=speechSynthesis.getVoices();const ro=voices.filter(v=>/^ro([-_]|$)/i.test(v.lang));hasRo=ro.length>0;const list=ro;if(!hasRo){$('voice').innerHTML='<option value="-1">Nicio voce românească instalată</option>';$('vwarn').style.display=voices.length?'block':'none';return}
   const prev=$('voice').value;$('voice').innerHTML=list.map((v,i)=>`<option value="${voices.indexOf(v)}">${v.name.replace(/[<>&]/g,'')} (${v.lang})</option>`).join('');
   const nat=ro.find(v=>/natural|online|alina|emil/i.test(v.name));if(prev&&[...$('voice').options].some(o=>o.value===prev))$('voice').value=prev;else if(nat)$('voice').value=voices.indexOf(nat);
-  $('vwarn').style.display=voices.length&&!ro.length?'block':'none'}
+  $('vwarn').style.display='none';$('vbanner').hidden=true}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else{$('vwarn').style.display='block';$('vwarn').textContent='Acest browser nu suportă sinteza vocală. Explicațiile rămân afișate în text.'}
 function stopVoice(){tok++;try{speechSynthesis.cancel()}catch(e){}}
 function say(text,done){stopVoice();const t=tok;const fin=()=>{if(t===tok&&done)setTimeout(()=>{if(t===tok)done()},700)};
-  if(!$('vOn').checked||!('speechSynthesis' in window)){if(done)setTimeout(()=>{if(t===tok)done()},Math.min(9000,1800+text.length*22));return}
+  if($('vOn').checked&&'speechSynthesis' in window&&!hasRo){voices=speechSynthesis.getVoices();hasRo=voices.some(v=>/^ro([-_]|$)/i.test(v.lang));if(hasRo)loadVoices();else setTimeout(()=>{voices=speechSynthesis.getVoices();hasRo=voices.some(v=>/^ro([-_]|$)/i.test(v.lang));if(hasRo)loadVoices();else{$('vbanner').hidden=false;$('vwarn').style.display='block'}},1200)}
+  if(!$('vOn').checked||!('speechSynthesis' in window)||!hasRo){if(done)setTimeout(()=>{if(t===tok)done()},Math.min(9000,1800+text.length*22));return}
   const parts=(text.match(/[^.!?;:]+[.!?;:]*/g)||[text]).map(s=>s.trim()).filter(Boolean);let i=0;
-  const next=()=>{if(t!==tok)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++]);const v=voices[+$('voice').value];if(v){u.voice=v;u.lang=v.lang}else u.lang='ro-RO';u.rate=+$('rate').value;u.pitch=.95;
+  const next=()=>{if(t!==tok)return;if(i>=parts.length)return fin();const u=new SpeechSynthesisUtterance(parts[i++]);const v=voices[+$('voice').value];if(v&&/^ro/i.test(v.lang)){u.voice=v;u.lang=v.lang}else u.lang='ro-RO';u.rate=+$('rate').value;u.pitch=.95;
     u.onend=()=>setTimeout(next,320);u.onerror=()=>setTimeout(next,50);speechSynthesis.speak(u)};next()}
 
 /* ---------- descrierea mutărilor și analiza urmărilor ---------- */
@@ -535,7 +544,7 @@ $('bStart').onclick=()=>{if(S.mode==='game')return gameNav('start');stopAuto();g
 $('bEnd').onclick=()=>{if(S.mode==='game')return gameNav('end');stopAuto();goto(OP().moves.length,false);showEnd(true)};
 $('bFlip').onclick=()=>{S.flip=!S.flip;render()};
 $('bSay').onclick=()=>{const t=$('mvt').textContent;let txt=$('expl').textContent;if(S.last&&!/Introducere|Planuri|Antrenament|Rândul/.test(t)&&S.mode!=='free')txt=speakMove(S.last)+' '+txt;if($('cons').style.display==='block')txt+=' '+$('cons').textContent.replace('Urmări:','');say(txt)};
-$('bStop').onclick=stopAuto;$('bHint').onclick=hint;$('bRestart').onclick=trainStart;$('bCont').onclick=()=>freeStart(true);
+$('bStop').onclick=stopAuto;$('vHow').onclick=()=>{$('vwarn').style.display='block';$('vwarn').scrollIntoView({behavior:'smooth',block:'center'})};$('bHint').onclick=hint;$('bRestart').onclick=trainStart;$('bCont').onclick=()=>freeStart(true);
 $('rate').oninput=()=>$('rateV').textContent=(+$('rate').value).toFixed(2);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||(S.mode!=='lesson'&&S.mode!=='game'))return;if(e.key==='ArrowRight'){e.preventDefault();$('bNext').click()}if(e.key==='ArrowLeft'){e.preventDefault();$('bPrev').click()}});
 
@@ -562,7 +571,7 @@ $('status').textContent=`${OPS.length} linii · ${OPS.filter(o=>o.deep).length} 
 }
 </script>
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('deschideri-v4')).then(c=>c.match('stockfish-18-lite-single.wasm')).then(h=>{const e=document.getElementById('eng');if(h&&e){const d=document.createElement('div');d.style.cssText='margin-top:6px;color:var(--ok);font-weight:700';d.textContent='✓ Aplicația este salvată în telefon și funcționează și fără internet.';e.after(d)}}).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>caches.open('deschideri-v5')).then(c=>c.match('stockfish-18-lite-single.wasm')).then(h=>{const e=document.getElementById('eng');if(h&&e){const d=document.createElement('div');d.style.cssText='margin-top:6px;color:var(--ok);font-weight:700';d.textContent='✓ Aplicația este salvată în telefon și funcționează și fără internet.';e.after(d)}}).catch(()=>{})}
 </script>
 </body>
 </html>
